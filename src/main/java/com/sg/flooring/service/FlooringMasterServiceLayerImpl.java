@@ -23,11 +23,11 @@ public class FlooringMasterServiceLayerImpl implements FlooringMasterServiceLaye
     }
     @Override
     public void addOrder(LocalDate date, Order order) throws FlooringMasterDataValidationException, FlooringMasterPersistenceException {
-        orderDao.checkdate(date);
-        order.setOrderNumber(getnewid(date));
+        orderDao.checkdate(date);// gets the dates from the file when needed
+        order.setOrderNumber(getnewid(date));// gets the next order number for the date
 
 
-        validateOrderData(order);
+        validateOrderData(order);// validates the order
         orderDao.addOrder(date,order);
     }
 

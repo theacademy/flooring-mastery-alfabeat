@@ -15,6 +15,7 @@ public class FlooringMasterView {
     public FlooringMasterView(UserIO io) {
         this.io = io;
     }
+
     public int printMenuAndGetSelection() {
         io.print("  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *\n" +
                 "  * <<Flooring Program>>");
@@ -32,12 +33,13 @@ public class FlooringMasterView {
 
         return io.readInt("Please select from the above choices.", 1, 6);
     }
+
     public Order getNewOrderInfo() {
 
         String CustomerName = io.readString("Please enter Customer Name");
         String State  = io.readString("Please enter State");
         String ProductType  = io.readString("Please enter Product Type");
-        BigDecimal area = io.readBigDecimal("Please enter area");
+        BigDecimal area = io.readBigDecimal("Please enter area",new BigDecimal(0),new BigDecimal(100));
         Order currentOrder = new Order();
         currentOrder.setCustomerName(CustomerName);
         currentOrder.setState(State);
@@ -79,11 +81,7 @@ public class FlooringMasterView {
 
     public boolean displaySaveChanges(){
        String input = io.readString("Do you want to save changes? (y/n)");
-        if (input.toLowerCase() =="y"){
-            return true;
-        }else {
-            return false;
-        }
+        return !input.toLowerCase().equals("n");
     }
 
     public void displayExportBanner(){
@@ -95,37 +93,45 @@ public class FlooringMasterView {
 
         LocalDate date= LocalDate.now();
         do {
-            try {
+            do {
+                try {
 
-                String stringDate = io.readString("Please enter the date");
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-                date = LocalDate.parse(stringDate, formatter);
-                return date;
-            } catch (DateTimeParseException e) {
-                hasErrors = true;
-                displayErrorMessage(e.getMessage());
-            }
-
+                    String stringDate = io.readString("Please enter the date");
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+                    date = LocalDate.parse(stringDate, formatter);
+                    if (!date.isBefore(LocalDate.now())) {
+                        return date;
+                    }
+                } catch (DateTimeParseException e) {
+                    hasErrors = true;
+                    displayErrorMessage(e.getMessage());
+                }
+            } while (date.isBefore(LocalDate.now()));
         } while (hasErrors);
 
         return date ;
     }
+
     public void displayCreateOrderBanner() {
         io.print("=== Create Order ===");
     }
+
     public void displayCreateSuccessBanner() {
+
         io.readString(
                 "Order successfully created.  Please hit enter to continue");
     }
+
     public void displayDisplayAllBanner() {
         io.print("=== Display All Order ===");
     }
+
     public void displayOrderList(List<Order> orderList) {
         if(orderList.isEmpty()){
             io.print("No Orders");
             return;
         }
-        for (Order currentOrder : orderList) {
+        for (Order currentOrder : orderList) {//displays all of the orders for the date
             String OrderInfo = String.format("#%s : %s %s %s %s %s %s %s %s %s %s %s ",
                     currentOrder.getOrderNumber(),
                     currentOrder.getCustomerName(),
@@ -145,6 +151,7 @@ public class FlooringMasterView {
 
         io.readString("Please hit enter to continue.");
     }
+
     public void displayDisplayOrderBanner () {
         io.print("=== Display Order ===");
     }
@@ -155,7 +162,7 @@ public class FlooringMasterView {
 
     public void displayOrder(Order order) {
 
-        if (order != null) {
+        if (order != null) {//if there is a order outputs to the user
             String OrderInfo = String.format("#%s : %s %s %s %s %s %s %s %s %s %s %s ",
                     order.getOrderNumber(),
                     order.getCustomerName(),
@@ -177,6 +184,7 @@ public class FlooringMasterView {
 
         io.readString("Please hit enter to continue.");
     }
+
     public void displayRemoveOrderBanner () {
         io.print("=== Remove Order ===");
     }
@@ -191,6 +199,7 @@ public class FlooringMasterView {
 
         io.readString("Please hit enter to continue.");
     }
+
     public void displayExitBanner() {
         io.print("Good Bye!!!");
     }
@@ -198,8 +207,10 @@ public class FlooringMasterView {
     public void displayUnknownCommandBanner() {
         io.print("Unknown Command!!!");
     }
+
     public void displayErrorMessage(String errorMsg) {
         io.print("=== ERROR ===");
         io.print(errorMsg);
     }
+
 }

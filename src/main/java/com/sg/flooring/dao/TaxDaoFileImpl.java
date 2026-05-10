@@ -23,11 +23,14 @@ public class TaxDaoFileImpl implements TaxDao{
     }
 
     @Override
-    public Tax getTaxByState(String state) throws FlooringMasterPersistenceException {
+    public Tax getTaxByState(String state) throws FlooringMasterPersistenceException { // reads in the data when needed otherwise gets the data from the hashmap
         if(!taxs.isEmpty()){
             return taxs.get(state);
         }else {
             loadRoster();
+            if(!taxs.containsKey(state)){
+                throw new FlooringMasterPersistenceException("no State");
+            }
             return taxs.get(state);
         }
     }
@@ -53,15 +56,10 @@ public class TaxDaoFileImpl implements TaxDao{
         }
         scanner.close();
     }
-    private Tax unmarshallProduct(String aTax){
+    private Tax unmarshallProduct(String aTax) throws FlooringMasterPersistenceException {
         String[] taxTokens =aTax.split(DELIMITER);
 
-
-
-
         Tax taxFromFile = new Tax();
-
-
 
         taxFromFile.setStateAbbreviation(taxTokens[0]);
 
@@ -72,12 +70,9 @@ public class TaxDaoFileImpl implements TaxDao{
             BigDecimal b = new BigDecimal(taxTokens[2]).setScale(2, RoundingMode.HALF_DOWN);
             taxFromFile.setTaxRate(b);
         }catch (NumberFormatException e ){
-
+            throw new FlooringMasterPersistenceException(
+                    "-_- Could not load roster data into memory.", e);
         }
-
-
-
-
 
         return taxFromFile;
 

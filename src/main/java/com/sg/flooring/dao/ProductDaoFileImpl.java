@@ -21,10 +21,13 @@ public class ProductDaoFileImpl implements ProductDao {
     @Override
     public Product getProduct(String type) throws FlooringMasterPersistenceException {
 
-        if(!products.isEmpty()){
+        if(!products.isEmpty()){// reads in the data when needed otherwise gets the data from the hashmap
             return products.get(type);
         }else {
             loadRoster();
+            if(!products.containsKey(type)){
+                throw new FlooringMasterPersistenceException("no product");
+            }
             return products.get(type);
         }
 
@@ -51,7 +54,7 @@ public class ProductDaoFileImpl implements ProductDao {
         }
         scanner.close();
     }
-    private Product unmarshallProduct(String aProduct){
+    private Product unmarshallProduct(String aProduct) throws FlooringMasterPersistenceException {
         String[] ProductTokens =aProduct.split(DELIMITER);
 
 
@@ -71,7 +74,8 @@ public class ProductDaoFileImpl implements ProductDao {
 
             productFromFile.setLaborPerSquareFoot(b);
         }catch (NumberFormatException e ){
-
+            throw new FlooringMasterPersistenceException(
+                    "-_- Could not load roster data into memory.", e);
         }
 
 

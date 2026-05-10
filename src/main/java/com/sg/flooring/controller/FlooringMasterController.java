@@ -20,10 +20,12 @@ public class FlooringMasterController {
         this.service = service;
         this.view = view;
     }
+
     public void run() {
         boolean keepGoing = true;
         int menuSelection = 0;
-        try{
+
+        try{//selection for the choices and the main loop
             while (keepGoing) {
 
                 menuSelection = getMenuSelection();
@@ -53,31 +55,40 @@ public class FlooringMasterController {
 
             }
             exitMessage();
+
         } catch (FlooringMasterPersistenceException e){
             view.displayErrorMessage(e.getMessage());
         }
     }
+
     private void listOrders() throws FlooringMasterPersistenceException {
         view.displayDisplayAllBanner();
+
+        // get the all of orders for the date and list
         LocalDate date = view.getNewDate();
         List<Order> OrderList = service.getAllOrders(date);
         view.displayOrderList(OrderList);
     }
+
     private void viewOrder() throws FlooringMasterPersistenceException {
         view.displayDisplayOrderBanner();
         LocalDate date = view.getNewDate();
         int OrderId = view.getOrderIdChoice();
-
+        // method if the menu needs to the changed
         Order Order = service.getOrder(date,OrderId);
         view.displayOrder(Order);
     }
+    // gets the menu choice
     private int getMenuSelection() {
         return view.printMenuAndGetSelection();
     }
+
     private void createOrder() throws FlooringMasterPersistenceException {
         view.displayCreateOrderBanner();
         boolean hasErrors = false;
-        do {
+
+        do {//creates the order and checks for errors
+
             LocalDate date = view.getNewDate();
             Order currentOrder = view.getNewOrderInfo();
             Tax tax =service.getTax(currentOrder.getState());
@@ -89,26 +100,32 @@ public class FlooringMasterController {
             currentOrder.setLaborCost();
             currentOrder.setTax();
             currentOrder.setTotal();
+
             try {
                 boolean save = view.displaySaveChanges();
+
                 if (save){
                     service.addOrder(date,currentOrder);
                     view.displayCreateSuccessBanner();
                 }
+
                 hasErrors = false;
+
             } catch ( FlooringMasterDataValidationException e) {
                 hasErrors = true;
                 view.displayErrorMessage(e.getMessage());
             }
         } while (hasErrors);
     }
+
     private void removeOrder() throws FlooringMasterPersistenceException {
         view.displayRemoveOrderBanner();
         LocalDate date = view.getNewDate();
         int OrderId = view.getOrderIdChoice();
         Order removedOrder = service.removeOrder(date, OrderId);
-        view.displayRemoveResult(removedOrder);
+        view.displayRemoveResult(removedOrder);// displays the removed order
     }
+
     private void editOrder() throws FlooringMasterPersistenceException {
         view.displayCreateOrderBanner();
 
@@ -119,6 +136,7 @@ public class FlooringMasterController {
         boolean save = view.displaySaveChanges();
         if (save){
             service.editOrder(date, newOrder);
+            //if the info change recalculate the data
             if (!newOrder.getState().equals(currentOrder.getState())){
                 Tax tax =service.getTax(newOrder.getState());
                 newOrder.setTaxRate(tax.getTaxRate());
@@ -138,9 +156,8 @@ public class FlooringMasterController {
             service.editOrder(date, newOrder);
         }
 
-
-
     }
+
     private void exportData() throws FlooringMasterPersistenceException {
         service.exportdata();
         view.displayExportBanner();

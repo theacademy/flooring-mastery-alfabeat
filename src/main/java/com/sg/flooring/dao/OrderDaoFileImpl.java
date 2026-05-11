@@ -123,11 +123,11 @@ public class OrderDaoFileImpl implements OrderDao{
                    orders.get(fileDate).add(currentOrder);
 
                 }
+                assert scanner != null;
+                scanner.close();
             }
         }
 
-        assert scanner != null;
-        scanner.close();
     }
 
     private Order unmarshallOrder(String aOrder) throws FlooringMasterPersistenceException {// converts the string line to an order

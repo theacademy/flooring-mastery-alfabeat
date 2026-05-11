@@ -93,20 +93,20 @@ public class FlooringMasterView {
 
         LocalDate date= LocalDate.now();
         do {
-            do {
+
                 try {
 
                     String stringDate = io.readString("Please enter the date");
                     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
                     date = LocalDate.parse(stringDate, formatter);
-                    if (!date.isBefore(LocalDate.now())) {
-                        return date;
-                    }
+
+                    return date;
+
                 } catch (DateTimeParseException e) {
                     hasErrors = true;
                     displayErrorMessage(e.getMessage());
                 }
-            } while (date.isBefore(LocalDate.now()));
+
         } while (hasErrors);
 
         return date ;
